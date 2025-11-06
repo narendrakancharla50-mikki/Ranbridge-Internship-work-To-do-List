@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List App</title>
+  <style>
+    body { font-family: Poppins, sans-serif; background: #f2f4f8; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    .todo-container { background: white; width: 360px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 20px; }
+    h2 { text-align: center; color: #333; }
+    .input-group { display: flex; margin-top: 10px; }
+    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; outline: none; }
+    button { background: #007bff; color: white; border: none; padding: 10px 14px; margin-left: 8px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; }
+    li.completed span { text-decoration: line-through; color: gray; }
+    .actions button { margin-left: 5px; background: #f44336; }
+    .actions button.edit { background: #4caf50; }
+    .actions button:hover { opacity: 0.9; }
+    .clear { text-align: center; margin-top: 10px; color: #f44336; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>📝 To-Do List</h2>
+    <div class="input-group">
+      <input id="taskInput" type="text" placeholder="Enter a new task" />
+      <button id="addBtn">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+    <div class="clear" id="clearAll">Clear All</div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const clearAll = document.getElementById('clearAll');
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function saveTasks() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.className = t.done ? 'completed' : '';
+        li.innerHTML = `
+          <span>${t.text}</span>
+          <div class="actions">
+            <button class="edit">✏️</button>
+            <button>🗑️</button>
+          </div>`;
+        li.querySelector('span').onclick = () => { t.done = !t.done; saveTasks(); renderTasks(); };
+        li.querySelector('.edit').onclick = () => {
+          const newTask = prompt('Edit Task:', t.text);
+          if (newTask) { t.text = newTask; saveTasks(); renderTasks(); }
+        };
+        li.querySelectorAll('button')[1].onclick = () => { tasks.splice(i, 1); saveTasks(); renderTasks(); };
+        taskList.appendChild(li);
+      });
+    }
+
+    addBtn.onclick = () => {
+      if (taskInput.value.trim()) {
+        tasks.push({ text: taskInput.value.trim(), done: false });
+        taskInput.value = ''; saveTasks(); renderTasks();
+      }
+    };
+    clearAll.onclick = () => { tasks = []; saveTasks(); renderTasks(); };
+    renderTasks();
+  </script>
+</body>
+</html>
